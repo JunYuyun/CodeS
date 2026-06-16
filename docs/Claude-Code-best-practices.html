@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Claude Code 社区资源与最佳实践</title>
+<style>
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; line-height: 1.7; }
+  h1 { font-size: 28px; border-bottom: 3px solid #d97706; padding-bottom: 10px; color: #92400e; }
+  h2 { font-size: 22px; margin-top: 36px; border-bottom: 2px solid #e5e7eb; padding-bottom: 6px; color: #374151; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #d1d5db; padding: 8px 12px; text-align: left; }
+  th { background: #f3f4f6; font-weight: 600; }
+  code { background: #f3f4f6; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+  pre { background: #1f2937; color: #e5e7eb; padding: 16px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: none; color: inherit; padding: 0; }
+  a { color: #2563eb; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 4px solid #f59e0b; margin: 12px 0; padding: 8px 16px; background: #fffbeb; }
+</style>
+</head>
+<body>
+<h1>Claude Code 社区资源与最佳实践</h1>
+<blockquote>整理于 2026-06-16 · 来源：GitHub、社区文章、官方文档</blockquote>
+
+<h2>一、必看资源</h2>
+<h3>官方</h3>
+<table>
+<tr><th>资源</th><th>链接</th><th>说明</th></tr>
+<tr><td>Claude Code 官方文档</td><td>https://code.claude.com/docs</td><td>官方文档入口</td></tr>
+<tr><td>Hooks 完整指南</td><td>https://code.claude.com/docs/en/hooks-guide</td><td>8+ hook 事件、matcher 语法、调试</td></tr>
+<tr><td>官方 Skills 仓库</td><td>https://github.com/anthropics/skills</td><td>pdf/docx/xlsx/pptx 等</td></tr>
+<tr><td>官方插件市场</td><td>https://github.com/anthropics/claude-plugins-official</td><td>所有官方插件来源</td></tr>
+</table>
+<h3>社区合集（GitHub）</h3>
+<table>
+<tr><th>项目</th><th>Stars</th><th>核心内容</th></tr>
+<tr><td><a href="https://github.com/erkcet/awesome-claude-code">awesome-claude-code</a></td><td>高</td><td>最大合集：11 技术栈 CLAUDE.md、hook 配方、配置模板</td></tr>
+<tr><td><a href="https://github.com/muhammadusmanGM/claude-code-best-practices">claude-code-best-practices</a></td><td>高</td><td>30+ 指南、11 个模板、4 个启动套件</td></tr>
+<tr><td><a href="https://github.com/affaan-m/everything-claude-code">ECC</a></td><td>211K+</td><td>249 skills + MCP configs</td></tr>
+<tr><td><a href="https://github.com/darkroomengineering/cc-settings">cc-settings</a></td><td>活跃</td><td>9 子代理 + 27 skills，一键安装</td></tr>
+</table>
+
+<h2>二、配置架构</h2>
+<pre><code>~/.claude/                    ← 全局
+    ├── settings.json         # 常驻插件 + 全局 hooks
+    ├── skills/ agents/       # 全局 skills/agents
+    └── commands/             # /slash 命令
+
+项目根目录/
+    ├── .claude/              ← 项目级（可纳入 git）
+    │   ├── settings.json     # 按需插件
+    │   └── CLAUDE.md         # 项目架构 + 约定
+    └── .claudeignore         # 排除无用文件</code></pre>
+
+<h2>三、Hook 系统</h2>
+<table>
+<tr><th>事件</th><th>触发时机</th><th>常用场景</th></tr>
+<tr><td>SessionStart</td><td>会话启动</td><td>注入 git status、TODO</td></tr>
+<tr><td>PreToolUse</td><td>工具执行前</td><td>拦截 rm -rf、DROP TABLE</td></tr>
+<tr><td>PostToolUse</td><td>工具执行后</td><td>自动格式化</td></tr>
+<tr><td>Notification</td><td>通知时</td><td>桌面气泡（需要输入/任务完成）</td></tr>
+<tr><td>Stop</td><td>响应结束</td><td>验证测试通过</td></tr>
+<tr><td>PreCompact</td><td>压缩前</td><td>备份关键决策</td></tr>
+</table>
+
+<h2>四、CLAUDE.md 黄金法则</h2>
+<blockquote>只写代码里推断不出的内容。</blockquote>
+<table>
+<tr><th>✅ 应该写</th><th>❌ 不该写</th></tr>
+<tr><td>为什么选择这种架构</td><td>目录结构</td></tr>
+<tr><td>过去的坑和教训</td><td>构建命令</td></tr>
+<tr><td>业务限制与优先级</td><td>使用的语言/框架</td></tr>
+<tr><td>"别碰这段代码"</td><td>ESLint 规则</td></tr>
+</table>
+
+<h2>五、省 Token 策略</h2>
+<table>
+<tr><th>策略</th><th>效果</th></tr>
+<tr><td>精简 CLAUDE.md</td><td>🔴 大</td></tr>
+<tr><td>善用 /compact</td><td>🔴 大</td></tr>
+<tr><td>按需启用插件</td><td>🔴 大</td></tr>
+<tr><td>.claudeignore 排除无用文件</td><td>🟡 中</td></tr>
+<tr><td>PDF 先转 MD 再分析</td><td>🟡 中</td></tr>
+</table>
+
+<h2>六、插件分类建议</h2>
+<h3>常驻（几乎不占 token）</h3>
+<p>hookify · commit-commands · code-review · github · context7 · skill-creator · claude-md-management · document-skills</p>
+<h3>常驻（中等 token，收益大）</h3>
+<p>superpowers · pr-review-toolkit · feature-dev</p>
+<h3>按需（项目级开启）</h3>
+<p>frontend-design · chrome-devtools-mcp · typescript-lsp</p>
+
+<h2>七、推荐配置路径</h2>
+<ol>
+<li>先配权限 → allow/deny 列表</li>
+<li>再加 hooks → 通知 + 危险命令守卫</li>
+<li>写 CLAUDE.md → 只写关键信息</li>
+<li>分类插件 → 常驻 vs 按需</li>
+<li>.claudeignore → 排除无用文件</li>
+<li>团队共享 → .claude/settings.json 纳入 git</li>
+</ol>
+
+<hr>
+<blockquote><strong>核心原则</strong>：<code>.claude/</code> 就是新一代 dotfiles。</blockquote>
+<div class="footer">整理于 2026-06-16 · 通过 Claude Code 生成</div>
+</body>
+</html>
